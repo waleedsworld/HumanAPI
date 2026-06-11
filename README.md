@@ -1,15 +1,50 @@
+<div align="center">
+
 # HumanAPI 🧑‍💻→🗄️
 
-> A friendly, batteries-included **Django REST Framework** backend for the *human* side of a skills-and-learning platform — user profiles, skill paths, courses, quizzes, job applications and more. It's all CRUD, no fuss.
+### A batteries-included Django REST Framework backend for the *human* side of a skills-and-learning platform.
+
+Profiles, skill paths, courses, quizzes, job applications and more — nine related resources, full CRUD, a browsable API, and zero fuss.
+
+<!-- Badges -->
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Django](https://img.shields.io/badge/Django-5.2-092E20?logo=django&logoColor=white)](https://www.djangoproject.com/)
+[![DRF](https://img.shields.io/badge/DRF-3.16-A30000?logo=django&logoColor=white)](https://www.django-rest-framework.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](#-contributing)
+
+<br />
+
+![HumanAPI demo](assets/demo.gif)
+
+<sub>▲ Placeholder — drop a real screen recording at <code>assets/demo.gif</code> to bring this to life.</sub>
+
+</div>
+
+---
 
 HumanAPI (internally the `humantohuman` project) gives you a clean, browsable REST API over nine related resources. Point your frontend, your mobile app, or plain old `curl` at it and start reading and writing data in minutes. No secret handshakes required — though you *can* add auth when you're ready.
+
+## 📑 Table of contents
+
+- [What's inside](#-whats-inside)
+- [A quick look](#-a-quick-look)
+- [Getting started](#-getting-started-from-zero)
+- [API reference](#-api-reference)
+- [Architecture](#-architecture)
+- [Running the tests](#-running-the-tests)
+- [Live demo](#-live-demo)
+- [Project layout](#-project-layout)
+- [A note on production](#-a-note-on-production)
+- [Contributing](#-contributing)
+- [License](#-license)
 
 ---
 
 ## ✨ What's inside
 
 - **9 fully-wired REST resources** — every one gets list / create / retrieve / update / delete out of the box.
-- **Browsable API** — DRF's lovely HTML interface means you can poke every endpoint from your browser, no Postman needed.
+- **Browsable API** — DRF's HTML interface means you can poke every endpoint from your browser, no Postman needed.
 - **Pagination everywhere** — big tables won't dump 10,000 rows on you; responses come in tidy `{count, next, previous, results}` pages.
 - **Search, filter & ordering** — `?search=`, `?ordering=`, and field filters like `?difficulty_level=advanced` work on the endpoints that make sense.
 - **A real Django admin** — every model is registered with sensible list views, filters and search boxes, so non-developers get a usable back office.
@@ -149,6 +184,8 @@ Every resource below supports the full CRUD set:
 - **Ordering:** `?ordering=created_at` or `?ordering=-created_at` (descending).
 - **Filtering:** filter by field — e.g. `GET /api/courses/?difficulty_level=advanced` or `GET /api/user-profiles/?english_language_knowledge=true`.
 
+> Each endpoint declares its own searchable, filterable and orderable fields — the browsable API's built-in **Filters** button shows you exactly which ones apply.
+
 ### Example: create a user profile
 
 ```bash
@@ -177,6 +214,34 @@ Response:
 
 ---
 
+## 🏗️ Architecture
+
+HumanAPI is a deliberately small, conventional Django + DRF stack. A request flows
+from the URL router, to a model-backed viewset, through a serializer, and out as
+JSON — with pagination and the filter backends applied along the way.
+
+```mermaid
+flowchart LR
+    client["Client<br/>(browser · curl · app)"] -->|HTTP| urls["humantohuman/urls.py<br/>landing · admin · /api/"]
+    urls --> router["api/urls.py<br/>DRF DefaultRouter"]
+    router --> views["api/views.py<br/>9 ModelViewSets"]
+    views --> filters["Pagination + filter backends<br/>Search · Ordering · DjangoFilter"]
+    views --> serial["api/serializers.py<br/>model ⇄ JSON"]
+    serial --> models["api/models.py<br/>9 models"]
+    models --> db[("SQLite<br/>(swap for Postgres in prod)")]
+```
+
+**How the pieces fit:**
+
+- **Routing** — `humantohuman/urls.py` mounts a JSON landing page, the Django admin, and the `api/` app. Inside the app, a DRF `DefaultRouter` (`api/urls.py`) maps each resource to its viewset and generates the browsable root.
+- **Views** — `api/views.py` holds nine `ModelViewSet`s. Each one just declares its `queryset`, `serializer_class`, and which fields are searchable / filterable / orderable.
+- **Project-wide defaults** — pagination (page size 25) and the three filter backends (`DjangoFilterBackend`, `SearchFilter`, `OrderingFilter`) are configured once in `REST_FRAMEWORK` and inherited by every endpoint.
+- **Serializers** — `api/serializers.py` turns models into JSON and validates input on the way back in.
+- **Models & data** — `api/models.py` defines the nine models and their relationships; data lives in SQLite for development and can be swapped for Postgres in production without touching application code.
+- **Config** — `humantohuman/settings.py` is environment-driven; secrets and host settings come from env vars with dev-friendly fallbacks.
+
+---
+
 ## 🧪 Running the tests
 
 ```bash
@@ -200,6 +265,8 @@ HumanAPI/
 ├── manage.py                 # Django's Swiss-army knife
 ├── requirements.txt          # Pinned dependencies
 ├── .env.example              # Copy to .env for real deployments
+├── assets/                   # README media (demo GIF, banners)
+├── docs/media/               # Screenshots used in this README
 ├── humantohuman/             # Project config
 │   ├── settings.py           #   env-driven settings, DRF + media config
 │   └── urls.py               #   landing page, admin, /api/ mount
@@ -225,8 +292,22 @@ The default `SECRET_KEY` and `DEBUG=True` are **development-only**. Before deplo
 
 ---
 
+## 🤝 Contributing
+
+Contributions are welcome. The loop is short:
+
+```bash
+python manage.py test        # keep the suite green
+```
+
+1. Fork the repo and create a feature branch.
+2. Make your change and add or update a test for it.
+3. Run the test suite and open a pull request describing what and why.
+
+---
+
 ## 📜 License
 
-Released under the MIT License — build cool things with it.
+Released under the [MIT License](LICENSE) — build cool things with it.
 
 Made with Django, DRF, and a healthy respect for CRUD. 🧑‍💻
