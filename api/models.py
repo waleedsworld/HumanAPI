@@ -73,6 +73,22 @@ class Quiz(models.Model):
     def __str__(self):
         return f"Quiz for {self.course.name}"
 
+    def grade(self, submitted_answers):
+        """Auto-grade a set of submitted answers against ``correct_answer``.
+
+        ``submitted_answers`` may be a single value or a list (each Quiz row
+        holds one question, but submissions store answers as a JSON array).
+        Matching is case-insensitive and whitespace-tolerant so that trivial
+        formatting differences don't mark a right answer wrong. Returns a
+        ``(score, is_correct)`` tuple where ``score`` is 0 or 100.
+        """
+        if not isinstance(submitted_answers, (list, tuple)):
+            submitted_answers = [submitted_answers]
+        expected = str(self.correct_answer).strip().casefold()
+        given = {str(answer).strip().casefold() for answer in submitted_answers}
+        is_correct = expected in given
+        return (100 if is_correct else 0), is_correct
+
 
 class QuizSubmission(models.Model):
     user = models.ForeignKey(UserProfile, on_delete=models.CASCADE)

@@ -36,6 +36,24 @@ class QuizSubmissionSerializer(serializers.ModelSerializer):
         model = QuizSubmission
         fields = '__all__'
 
+class QuizAnswerSerializer(serializers.Serializer):
+    """Input payload for the Quiz `submit` action.
+
+    Only the answering user and their answers are supplied by the client; the
+    score and feedback are computed server-side so they can't be spoofed.
+    """
+    user = serializers.PrimaryKeyRelatedField(queryset=UserProfile.objects.all())
+    submitted_answers = serializers.JSONField()
+
+    def validate_submitted_answers(self, value):
+        # Normalise a bare answer into a single-element list so the model's
+        # grader always receives an iterable of choices.
+        if not isinstance(value, list):
+            value = [value]
+        if not value:
+            raise serializers.ValidationError("At least one answer is required.")
+        return value
+
 class RealTimeInteractionSerializer(serializers.ModelSerializer):
     class Meta:
         model = RealTimeInteraction
