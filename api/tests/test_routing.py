@@ -6,7 +6,7 @@ as well as serializer/model wiring.
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from .models import Course, UserProfile
+from ..models import Course, UserProfile
 
 
 class RoutingTests(APITestCase):
