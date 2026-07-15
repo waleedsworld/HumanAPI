@@ -17,7 +17,7 @@ Profiles, skill paths, courses, quizzes, job applications and more — nine rela
 
 ![HumanAPI demo](assets/demo.gif)
 
-<sub>▲ Placeholder — drop a real screen recording at <code>assets/demo.gif</code> to bring this to life.</sub>
+<sub>▲ A quick walk through the browsable API.</sub>
 
 </div>
 
@@ -56,9 +56,7 @@ HumanAPI (internally the `humantohuman` project) gives you a clean, browsable RE
 
 ## 📸 A quick look
 
-A quick walk through the browsable API — the root, listing profiles, filtering courses and searching:
-
-![HumanAPI browsable API walkthrough](assets/demo.gif)
+A quick walk through the browsable API — the root, listing profiles, filtering courses and searching.
 
 The self-documenting **browsable API** root — every resource, one click away:
 
