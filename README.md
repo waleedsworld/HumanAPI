@@ -142,6 +142,34 @@ Every resource below supports the full CRUD set:
 | **Real-Time Interactions** | `/api/real-time-interactions/` | Voice/text interaction logs |
 | **System Configurations** | `/api/system-configurations/` | Key/value app configuration |
 
+### Beyond plain CRUD
+
+A couple of endpoints do a little extra work for you:
+
+| Method | Path | Does |
+| --- | --- | --- |
+| `POST` | `/api/quizzes/{id}/submit/` | Answer a quiz and have it **auto-graded**. Send `{"user": <id>, "submitted_answers": [...]}`; the score (0 or 100) and feedback are computed server-side from the quiz's correct answer and a new Quiz Submission is returned. Matching is case-insensitive. |
+| `GET` | `/api/user-profiles/{id}/summary/` | Get a **rolled-up learning snapshot** for one user — course counts and average progress, skill-path completion, quiz attempts and average score, and job-application activity — all in a single response. |
+
+Example — submit an answer and get graded:
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/quizzes/1/submit/ \
+  -H "Content-Type: application/json" \
+  -d '{"user": 1, "submitted_answers": ["4"]}'
+```
+
+```json
+{
+  "id": 1,
+  "user": 1,
+  "quiz": 1,
+  "submitted_answers": ["4"],
+  "score": 100,
+  "feedback": "Correct answer."
+}
+```
+
 ### Handy query parameters
 
 - **Pagination:** `?page=2` (page size is 25).
