@@ -1,0 +1,6 @@
+# HumanAPI runtime dependencies.
+# Pinned to the versions this project is developed and tested against.
+Django>=5.2,<5.3
+djangorestframework>=3.16,<4.0
+django-filter>=25.0
+Pillow>=11.0
