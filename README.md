@@ -56,6 +56,10 @@ HumanAPI (internally the `humantohuman` project) gives you a clean, browsable RE
 
 ## 📸 A quick look
 
+A quick walk through the browsable API — the root, listing profiles, filtering courses and searching:
+
+![HumanAPI browsable API walkthrough](assets/demo.gif)
+
 The self-documenting **browsable API** root — every resource, one click away:
 
 ![Browsable API root](docs/media/browsable-root.png)
