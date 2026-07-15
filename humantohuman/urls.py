@@ -1,25 +1,37 @@
 """
-URL configuration for humantohuman project.
+URL configuration for the HumanAPI (humantohuman) project.
 
-The `urlpatterns` list routes URLs to views. For more information please see:
-    https://docs.djangoproject.com/en/5.1/topics/http/urls/
-Examples:
-Function views
-    1. Add an import:  from my_app import views
-    2. Add a URL to urlpatterns:  path('', views.home, name='home')
-Class-based views
-    1. Add an import:  from other_app.views import Home
-    2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
-Including another URLconf
-    1. Import the include() function: from django.urls import include, path
-    2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
+- `/`         -> a small JSON landing page describing the API.
+- `/admin/`   -> Django admin.
+- `/api/`     -> the REST API (browsable) and all resource endpoints.
+- media files are served by Django itself while DEBUG is on.
 """
+from django.conf import settings
+from django.conf.urls.static import static
 from django.contrib import admin
+from django.http import JsonResponse
 from django.urls import path, include
 
+
+def api_root(request):
+    """A friendly welcome mat so hitting the bare domain isn't a 404."""
+    return JsonResponse(
+        {
+            "name": "HumanAPI",
+            "description": "A Django REST Framework API for user profiles, "
+            "skill paths, courses, quizzes and more.",
+            "docs": "See README.md for the full endpoint reference.",
+            "browsable_api": request.build_absolute_uri("/api/"),
+            "admin": request.build_absolute_uri("/admin/"),
+        }
+    )
+
+
 urlpatterns = [
-    path('admin/', admin.site.urls),
-    path('api/', include('api.urls')),
+    path("", api_root, name="api-root"),
+    path("admin/", admin.site.urls),
+    path("api/", include("api.urls")),
 ]
 
-
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
