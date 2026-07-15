@@ -6,7 +6,7 @@ as well as serializer/model wiring.
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from .models import (
+from ..models import (
     Course,
     CourseEnrollment,
     JobSkillApplication,
